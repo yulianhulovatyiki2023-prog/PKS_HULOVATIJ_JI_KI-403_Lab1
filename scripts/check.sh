@@ -45,7 +45,8 @@ echo "== 5. GitHub Actions"
 Y=.github/workflows/ci.yml
 chk "ci.yml існує"                           "test -f $Y"
 chk "YAML валідний"                          "python3 -c \"import yaml; yaml.safe_load(open('$Y'))\""
-for os in ubuntu-latest windows-latest macos-latest; do chk "workflow містить $os" "grep -q '$os' $Y"; done
+for os in ubuntu-latest windows-latest; do chk "workflow містить $os" "grep -q '$os' $Y"; done
+chk "workflow містить macOS (macos-latest або macos-NN)" "grep -Eq 'macos-(latest|[0-9]+)' $Y"
 chk "workflow викликає ci.sh та ci.bat"      "grep -q 'ci.sh' $Y && grep -q 'ci.bat' $Y"
 chk "у workflow немає secrets"               "! grep -qi 'secrets\\.' $Y"
 

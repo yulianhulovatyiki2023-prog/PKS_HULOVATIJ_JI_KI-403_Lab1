@@ -18,7 +18,7 @@ description: Створює .github/workflows/ci.yml з однією job та м
 
 ## Дії
 1. Створи `.github/workflows/ci.yml` з тригерами `push` і `pull_request` для `develop` та `master`.
-2. Одна job `build-and-test` з `strategy.matrix.os: [ubuntu-latest, windows-latest, macos-latest]`, `fail-fast: false`.
+2. Одна job `build-and-test` з `strategy.matrix.os: [ubuntu-latest, windows-latest, macos-latest]`, `fail-fast: false`. Якщо runner macos-latest недоступний у черзі, замінити на конкретну версію (наприклад, `macos-15`).
 3. Кроки: `actions/checkout@v4`; `Build and test` — `./ci.sh` (Linux/macOS) або `ci.bat` (Windows) через `if: runner.os`;
    `actions/upload-artifact@v4` — збереження виконуваного файлу `hello` для кожної ОС.
 4. Workflow **не містить** логіки збирання — лише виклик скриптів; **не містить** секретів.

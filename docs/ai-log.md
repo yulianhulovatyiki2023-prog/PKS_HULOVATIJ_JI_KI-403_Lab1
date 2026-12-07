@@ -12,6 +12,7 @@
 | 4 | Створити проєкт, CMake, тест, CI | `include/mathlib.hpp`, `src/*.cpp`, `tests/test_basic.cpp` (`BasicAddition`), `CMakeLists.txt` (GoogleTest через FetchContent), `ci.sh`, `ci.bat`, `ci.yml` | `ci.yml` лише викликає `ci.sh` / `ci.bat` (вимога методички) |
 | 5 | Локальна перевірка | `./ci.sh`: збірка OK, `MathTest.BasicAddition` Passed; `bash scripts/check.sh`: **PASS (51/51)** | Докази — у `docs/verification.md` |
 | 6 | Навмисно зламати перевірку | На копії: `a + b` → `a - b`; видалено матрицю ОС із `ci.yml` | `check` дав `RESULT: FAIL` (49/51 та 48/51) — захист працює |
+| 7 | У VS Code (GitHub Copilot Chat, режим Agent, агент build-engineer): `/init` | Оркестратор послідовно виконав git-init, create-project, create-build (CMakeLists.txt, test_basic.cpp, ci.sh, ci.bat) і create-actions (ci.yml) — усі кроки OK; крок `check` завершився FAIL | Copilot виявив помилку в `scripts/check.sh` (див. «Помилка 2») |
 
 ## Помилки та їх виправлення
 
@@ -21,6 +22,13 @@
 - **Як виявлено:** під час перегляду згенерованого README (етап 4.2 методички «переглянути всі створені файли»).
 - **Виправлення:** рядок замінено на `Reviewer (викладач): andrii-s-spitzer-lpnu-ua`, тобто лише те, що є в методичці.
 - **Рішення:** будь-які дані про людей у згенерованих документах перевіряти за джерелом (методичкою).
+
+### Помилка 2 — `check.sh` падає в не-UTF-8 локалі (знайдено при запуску `/init` у Copilot)
+- **Що сталося:** у терміналі VS Code `bash scripts/check.sh` зупинився: `scripts/check.sh: line 23: sec�: unbound variable`.
+  У рядку було `«$sec»`: у bash 3.2 (macOS) за не-UTF-8 локалі байт `»` вважається частиною імені змінної, тому читалась змінна `sec\xC2`, якої немає (скрипт працює з `set -u`).
+- **Як виявлено:** Copilot у режимі Agent показав у підсумку `check: FAIL` і текст помилки; відтворено командою `LC_ALL=en_US.ISO8859-1 bash scripts/check.sh`.
+- **Виправлення:** імена змінних поруч із не-ASCII символами взято у фігурні дужки: `«${sec}»`, `«${order}»`. Після цього `check.sh` дає PASS 51/51 у локалях C, en_US.UTF-8 та en_US.ISO8859-1.
+- **Рішення:** у shell-скриптах із кирилицею завжди писати `${var}`, коли за змінною одразу йде не-ASCII символ.
 
 ## Відомі обмеження (чесно)
 - Workflow `ci.yml` у цьому журналі перевірено локально лише **синтаксично**; запуск на Windows/Linux/macOS
